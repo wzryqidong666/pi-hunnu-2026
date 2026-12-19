@@ -17,6 +17,7 @@
 截至本文档提交时，Issue #2“实现 `/session-stats` 命令注册与统计输出”仍为 Open，小组仓库没有已合并的功能实现。因此：
 
 - 正常使用、空会话边界和回归验证的**用例输入与预期结果已固定**；
+- 课程版基线中可执行的 `/session`、`/new`、`-c` 和普通对话已经完成真实运行并保存截图；
 - 课程版基线中尚未注册 `/session-stats`，不能把该功能写成“已通过”；
 - 小组版实际输出、真实截图和日志要在 Issue #2 的功能 PR 合并后，用合并后的提交重新执行并补充；
 - 本文档不会用示意输出代替实际运行结果。
@@ -230,19 +231,87 @@ Session stats: user=0, assistant=0, tool calls=0, tool results=0
 - 截图编号：待补充。
 - 日志文件：待补充。
 
-## 课程版基线核对
+## 课程版基线实测记录
+
+以下结果均来自基线提交 `c3cc91632d0a1950fb122605b190233f2aa0006e` 上实际运行的小组仓库版本。测试目录为独立检出的 `practice7-baseline`，启动命令为 `node .\packages\coding-agent\dist\cli.js`，模型为 `deepseek-v4-pro`。
+
+### B1：正常会话的 `/session`
+
+按“用例 1”的前三条固定消息创建会话后执行 `/session`。实际结果：
+
+```text
+Messages
+Total: 9
+User: 3
+Assistant: 4
+Tools: 1 calls, 1 results
+```
+
+`User: 3`、`Assistant: 4`、`Tools: 1 calls, 1 results` 与用例 1 的预期计数一致，说明新命令 `/session-stats` 若按需求实现，其目标数字已有现成的统计来源。
+
+![B1：课程版基线正常会话的 /session 实际面板](./practice07-test-evidence/baseline-normal-session.png)
+
+### B2：`-c` 恢复会话
+
+正常退出后执行 `node .\packages\coding-agent\dist\cli.js -c`，终端恢复了上一会话的内容。恢复后的 `/session` 仍显示：
+
+```text
+User: 3
+Assistant: 4
+Tools: 1 calls, 1 results
+```
+
+![B2a：课程版基线使用 -c 恢复后的历史内容](./practice07-test-evidence/baseline-restored-history.png)
+
+![B2b：课程版基线恢复会话后的 /session 统计](./practice07-test-evidence/baseline-restored-session.png)
+
+### B3：`/new` 空会话
+
+在恢复的 Pi 进程中执行 `/new`，界面显示 `✓ New session started`，随后执行 `/session`。实际结果：
+
+```text
+Total: 0
+User: 0
+Assistant: 0
+Tools: 0 calls, 0 results
+```
+
+这证明基线的 `/new` 会创建空历史的新会话，可作为后续 `/session-stats` 空会话边界用例的对照。
+
+![B4：课程版基线 /new 后空会话的 /session 统计](./practice07-test-evidence/baseline-empty-session.png)
+
+### B4：普通对话
+
+在空会话中输入“请只回答：回归正常”，模型正常回答，随后执行 `/session`。实际结果：
+
+```text
+Total: 3
+User: 1
+Assistant: 1
+Tools: 0 calls, 0 results
+```
+
+普通对话和统计仍正常，可作为后续小组版回归对照。
+
+![B5：课程版基线普通对话及 /session 统计](./practice07-test-evidence/baseline-normal-dialogue.png)
+
+### 基线中尚未实现的新功能
 
 课程版基线提交 `c3cc91632d0a1950fb122605b190233f2aa0006e` 中：
 
 - 已存在 `/session` 和 `AgentSession.getSessionStats()`；
 - 内置命令表尚未注册 `/session-stats`；
 - 因此正常用例和空会话用例当前无法通过，需要等 Issue #2 的实现合并后再执行；
-- 基线中的 `/session`、`/new`、`-c` 和普通对话用于后续回归对照。
+- 上面 B1—B5 已记录基线中的 `/session`、`/new`、`-c` 和普通对话，用于后续回归对照。
 
 ## 证据编号表
 
 | 编号 | 对应用例 | 证据内容 | 当前状态 |
 |---|---|---|---|
+| B1 | 基线正常会话 | `/session` 显示 User 3、Assistant 4、Tools 1/1 | 已完成 |
+| B2 | 基线 `-c` 恢复 | 恢复后的会话内容和 `/session` 统计 | 已完成 |
+| B3 | 基线 `/new` 空会话 | `/session` 显示全部为 0 | 已完成 |
+| B4 | 基线普通对话 | 普通对话及 `/session` 显示 User 1、Assistant 1 | 已完成 |
 | E1 | 用例 1 正常使用 | 3 条用户消息及 1 次 `read` 工具调用后的会话界面 | 待实现后执行 |
 | E2 | 用例 1 正常使用 | `/session-stats` 实际输出 | 待实现后执行 |
 | E3 | 用例 2 空会话边界 | `/new` 后的 `/session-stats` 实际输出 | 待实现后执行 |
@@ -252,4 +321,4 @@ Session stats: user=0, assistant=0, tool calls=0, tool results=0
 
 ## 执行结论
 
-当前结论：**测试用例已固定，实现尚未合并，实际验收待执行。** 本文档只能在 Issue #2 功能 PR 合并后填写真实输出和截图，不能提前判定通过。
+当前结论：**测试用例已固定，课程版基线证据已完成，`/session-stats` 的实现尚未合并。** 小组版正常用例、空会话用例和完整回归必须等 Issue #2 功能 PR 合并后用新版本实际执行，不能提前判定通过。

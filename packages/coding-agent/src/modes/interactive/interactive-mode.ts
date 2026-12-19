@@ -3385,11 +3385,6 @@ export class InteractiveMode {
 				this.editor.setText("");
 				return;
 			}
-			if (text === "/session-stats") {
-				this.handleSessionStatsCommand();
-				this.editor.setText("");
-				return;
-			}
 			if (text === "/changelog") {
 				this.handleChangelogCommand();
 				this.editor.setText("");
@@ -6883,15 +6878,6 @@ export class InteractiveMode {
 		this.chatContainer.addChild(new Spacer(1));
 		const displayName = sessionName ?? name;
 		this.chatContainer.addChild(new ThemedText(() => theme.fg("dim", `Session name set: ${displayName}`), 1, 0));
-		this.ui.requestRender();
-	}
-
-	private handleSessionStatsCommand(): void {
-		const { userMessages, assistantMessages, toolCalls, toolResults } = this.session.getSessionStats();
-		const summary = `Session stats: user=${userMessages}, assistant=${assistantMessages}, tool calls=${toolCalls}, tool results=${toolResults}`;
-
-		this.chatContainer.addChild(new Spacer(1));
-		this.chatContainer.addChild(new ThemedText(() => summary, 1, 0));
 		this.ui.requestRender();
 	}
 

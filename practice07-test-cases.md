@@ -8,19 +8,18 @@
 - 关联需求 Issue：[wzryqidong666/pi-hunnu-2026#1](https://github.com/wzryqidong666/pi-hunnu-2026/issues/1)
 - 需求分析文档：[practice06-requirement.md](./practice06-requirement.md)
 - 课程版基线提交：`c3cc91632d0a1950fb122605b190233f2aa0006e`
-- 小组交付提交：待 Issue #2 实现合并后填写
+- 小组交付提交：`8ca403e76eae9492da86237ac92bb0faf8c90f04`（PR #9 合并提交）
 - 测试环境：Windows、PowerShell、Node.js `v24.21.0`、npm `11.19.0`
 - 统一启动入口：`node .\packages\coding-agent\dist\cli.js`
 
 ## 当前执行状态
 
-截至本文档提交时，Issue #2“实现 `/session-stats` 命令注册与统计输出”仍为 Open，小组仓库没有已合并的功能实现。因此：
+Issue #2 的实现已经通过 PR #9 合并，合并提交为 `8ca403e76eae9492da86237ac92bb0faf8c90f04`。本次验收在该合并版本上完成：
 
-- 正常使用、空会话边界和回归验证的**用例输入与预期结果已固定**；
-- 课程版基线中可执行的 `/session`、`/new`、`-c` 和普通对话已经完成真实运行并保存截图；
-- 课程版基线中尚未注册 `/session-stats`，不能把该功能写成“已通过”；
-- 小组版实际输出、真实截图和日志要在 Issue #2 的功能 PR 合并后，用合并后的提交重新执行并补充；
-- 本文档不会用示意输出代替实际运行结果。
+- 正常使用、空会话边界和回归验证的固定输入、预期结果均已记录；
+- 课程版基线中的 `/session`、`/new`、`-c` 和普通对话已经真实运行并保存截图；
+- 小组版的 `/session-stats`、`/session`、`/new`、`-c` 和普通对话已经真实运行并保存截图；
+- 本文档中的所有实际输出均来自 Windows Terminal 原始窗口，没有使用示意输出代替运行结果。
 
 ## 固定测试数据
 
@@ -88,19 +87,28 @@ Session stats: user=3, assistant=4, tool calls=1, tool results=1
 
 ### 验收判断
 
-- [ ] 输出为单行；
-- [ ] `user=3`；
-- [ ] `tool calls=1` 且 `tool results=1`；
-- [ ] 四个数字与 `/session` 面板中的统计一致；
-- [ ] 命令不改变当前会话历史。
+- [x] 输出为单行；
+- [x] `user=3`；
+- [x] `tool calls=1` 且 `tool results=1`；
+- [x] 四个数字与 `/session` 面板中的统计一致；
+- [x] 命令不改变当前会话历史。
 
 ### 实际结果与证据
 
-- 执行状态：待 Issue #2 合并后执行。
-- 实际输出：待补充。
-- 预期是否一致：待判断。
-- 截图编号：待补充。
-- 日志文件：待补充。
+- 执行状态：已在小组版 `8ca403e76eae9492da86237ac92bb0faf8c90f04` 上执行。
+- 实际输出：
+
+  ```text
+  Session stats: user=3, assistant=4, tool calls=1, tool results=1
+  ```
+
+- 预期是否一致：一致。输出为一行，`user=3`、`assistant=4`、`tool calls=1`、`tool results=1` 均与预期相同。
+- 截图编号：E1、E2。
+- 对照结果：随后执行 `/session`，实际显示 `User: 3`、`Assistant: 4`、`Tools: 1 calls, 1 results`，与 `/session-stats` 一致；执行统计命令后会话消息数没有增加。
+
+![E1：小组版正常用例的 /session-stats 实际输出](./practice07-test-evidence/group-normal-stats.png)
+
+![E2：同一会话的 /session 对照结果](./practice07-test-evidence/group-normal-session.png)
 
 ## 用例 2：空会话边界
 
@@ -132,17 +140,23 @@ Session stats: user=0, assistant=0, tool calls=0, tool results=0
 
 ### 验收判断
 
-- [ ] 输出四个计数全部为 0；
-- [ ] 不出现异常、堆栈或崩溃；
-- [ ] 执行该命令不会向会话增加用户、助手或工具消息。
+- [x] 输出四个计数全部为 0；
+- [x] 不出现异常、堆栈或崩溃；
+- [x] 执行该命令不会向会话增加用户、助手或工具消息。
 
 ### 实际结果与证据
 
-- 执行状态：待 Issue #2 合并后执行。
-- 实际输出：待补充。
-- 预期是否一致：待判断。
-- 截图编号：待补充。
-- 日志文件：待补充。
+- 执行状态：已在小组版 `8ca403e76eae9492da86237ac92bb0faf8c90f04` 上执行。
+- 实际输出：
+
+  ```text
+  Session stats: user=0, assistant=0, tool calls=0, tool results=0
+  ```
+
+- 预期是否一致：一致。界面先显示 `✓ New session started`，随后统计四个值全部为 0，没有异常或崩溃。
+- 截图编号：E3。
+
+![E3：小组版刚 /new 后空会话的 /session-stats 实际输出](./practice07-test-evidence/group-empty-stats.png)
 
 ## 用例 3：相关已有功能回归
 
@@ -217,19 +231,29 @@ Session stats: user=0, assistant=0, tool calls=0, tool results=0
 
 ### 验收判断
 
-- [ ] `/session` 完整面板正常；
-- [ ] `/new` 正常清空历史；
-- [ ] `-c` 正常恢复会话和统计；
-- [ ] 普通对话正常；
-- [ ] `/session-stats` 不改变会话历史和已有命令行为。
+- [x] `/session` 完整面板正常；
+- [x] `/new` 正常清空历史；
+- [x] `-c` 正常恢复会话和统计；
+- [x] 普通对话正常；
+- [x] `/session-stats` 不改变会话历史和已有命令行为。
 
 ### 实际结果与证据
 
-- 执行状态：待 Issue #2 合并后执行。
-- 实际输出：待补充。
-- 预期是否一致：待判断。
-- 截图编号：待补充。
-- 日志文件：待补充。
+- 执行状态：已在小组版 `8ca403e76eae9492da86237ac92bb0faf8c90f04` 上执行完整回归。
+- `/session`：完整 `Session Info` 面板正常，实际显示 `User: 3`、`Assistant: 4`、`Tools: 1 calls, 1 results`，见 E4。
+- `/new`：显示 `✓ New session started`，空会话 `/session-stats` 全为 0，见 E3。
+- `-c`：真实退出后执行 `node .\packages\coding-agent\dist\cli.js -c`，恢复了上一会话的 `read` 结果和三条消息；恢复后 `/session-stats` 仍输出 `user=3, assistant=4, tool calls=1, tool results=1`，见 E5a、E5b。
+- 普通对话：输入“请只回答：回归正常”，模型回答“回归正常”；随后 `/session-stats` 输出 `user=1, assistant=1, tool calls=0, tool results=0`，见 E6。
+- 预期是否一致：全部一致。
+- 截图编号：E4、E5a、E5b、E6。
+
+![E4：小组版 /session 完整面板回归](./practice07-test-evidence/group-normal-session.png)
+
+![E5a：小组版使用 -c 恢复会话历史](./practice07-test-evidence/group-restored-history.png)
+
+![E5b：小组版恢复会话后的 /session-stats 输出](./practice07-test-evidence/group-restored-stats.png)
+
+![E6：小组版普通对话后的 /session-stats 输出](./practice07-test-evidence/group-normal-dialogue.png)
 
 ## 课程版基线实测记录
 
@@ -301,7 +325,7 @@ Tools: 0 calls, 0 results
 
 - 已存在 `/session` 和 `AgentSession.getSessionStats()`；
 - 内置命令表尚未注册 `/session-stats`；
-- 因此正常用例和空会话用例当前无法通过，需要等 Issue #2 的实现合并后再执行；
+- 因此 `/session-stats` 的新功能正常用例和空会话用例不能在基线中执行；它们已在 PR #9 合并后的小组版中真实执行并通过；
 - 上面 B1—B5 已记录基线中的 `/session`、`/new`、`-c` 和普通对话，用于后续回归对照。
 
 ## 证据编号表
@@ -312,13 +336,13 @@ Tools: 0 calls, 0 results
 | B2 | 基线 `-c` 恢复 | 恢复后的会话内容和 `/session` 统计 | 已完成 |
 | B3 | 基线 `/new` 空会话 | `/session` 显示全部为 0 | 已完成 |
 | B4 | 基线普通对话 | 普通对话及 `/session` 显示 User 1、Assistant 1 | 已完成 |
-| E1 | 用例 1 正常使用 | 3 条用户消息及 1 次 `read` 工具调用后的会话界面 | 待实现后执行 |
-| E2 | 用例 1 正常使用 | `/session-stats` 实际输出 | 待实现后执行 |
-| E3 | 用例 2 空会话边界 | `/new` 后的 `/session-stats` 实际输出 | 待实现后执行 |
-| E4 | 用例 3 回归 | `/session` 完整面板 | 待实现后执行 |
-| E5 | 用例 3 回归 | `/new` 和 `-c` 恢复结果 | 待实现后执行 |
-| E6 | 用例 3 回归 | 普通对话及统计结果 | 待实现后执行 |
+| E1 | 用例 1 正常使用 | `group-normal-stats.png`：3 条用户消息及 1 次 `read` 后的 `/session-stats` 输出 | 已完成，通过 |
+| E2 | 用例 1 正常使用 | `group-normal-session.png`：同一会话的 `/session` 对照 | 已完成，通过 |
+| E3 | 用例 2 空会话边界 | `group-empty-stats.png`：`/new` 后的 `/session-stats` 全 0 | 已完成，通过 |
+| E4 | 用例 3 回归 | `group-normal-session.png`：`/session` 完整面板 | 已完成，通过 |
+| E5a/E5b | 用例 3 回归 | `group-restored-history.png`、`group-restored-stats.png`：`-c` 恢复及统计 | 已完成，通过 |
+| E6 | 用例 3 回归 | `group-normal-dialogue.png`：普通对话及统计 | 已完成，通过 |
 
 ## 执行结论
 
-当前结论：**测试用例已固定，课程版基线证据已完成，`/session-stats` 的实现尚未合并。** 小组版正常用例、空会话用例和完整回归必须等 Issue #2 功能 PR 合并后用新版本实际执行，不能提前判定通过。
+当前结论：**三类验收用例在课程版基线与小组版 `8ca403e76eae9492da86237ac92bb0faf8c90f04` 上均已真实执行。小组版正常使用、空会话边界和回归验证全部符合预期。**

@@ -114,9 +114,9 @@ Tools: 0 calls, 0 results
 
 ## 五、PR 评审评论
 
-评审评论应包含本次独立验证的输入、实际结果和结论，链接见提交后的 PR #9 评论区：
+评审评论已经发布在 PR #9，包含本次独立验证的输入、实际结果、代码评审结论和非阻塞改进建议：
 
-<https://github.com/wzryqidong666/pi-hunnu-2026/pull/9>
+<https://github.com/wzryqidong666/pi-hunnu-2026/pull/9#issuecomment-7882355037>
 
 评审意见概括：
 
@@ -124,6 +124,8 @@ Tools: 0 calls, 0 results
 2. 独立实测空会话全 0；三轮普通对话后 `user=3, assistant=3`，与 `/session` 一致。
 3. 建议后续补充自动化测试；不阻塞功能合并。
 4. 同作者后来创建的 Revert PR #10 如果没有明确故障依据，应确认并关闭，避免误回滚已验证功能。
+
+评论中已 @lzr-xsy，请作者确认上述意见；Issue #5 验收要求的“作者回应”以 PR #9 后续回复为准。
 
 ## 六、结论
 

@@ -1,317 +1,149 @@
-# 实践课 8：复验回归用例
+# 实践课 8：组员 E 回归用例复验记录
 
-> 小组需求分析与设计记录｜实践课 8
+> 小组源码实践记录｜第 4 组｜组员 E（wangmingwei）
 >
-> - 组号：第 4 组
-> - 组员：E（wangmingwei）
-> - 小组仓库：https://github.com/wzryqidong666/pi-hunnu-2026
-> - 基线提交号：`c3cc91632d0a1950fb122605b190233f2aa0006e`
-> - 需求 Issue：实践 6 #<需求 Issue 编号>（待补充）
-> - 交付提交号：[待组长提供]
-> - 完成日期：2026-12-19
-> - 状态：待完成
+> - 小组仓库：<https://github.com/wzryqidong666/pi-hunnu-2026>
+> - 需求 Issue：[实践课 6 #1](https://github.com/wzryqidong666/pi-hunnu-2026/issues/1)
+> - 本人任务 Issue：[实践课 7 #5 评审命令实现并验证回归](https://github.com/wzryqidong666/pi-hunnu-2026/issues/5)
+> - 交付提交：`8ca403e76eae9492da86237ac92bb0faf8c90f04`
+> - Pi 版本：`1.5.2`
+> - 本地核验日期：2026-12-20
+> - 总体结论：四项回归用例全部通过
 
 ---
 
-## 一、任务目标
+## 一、复验目标与范围
 
-作为组员 E，负责复验以下回归用例，确保 `/session-stats` 新增功能不影响原有功能：
-- `/session` 命令回归
-- `/new` 命令回归
-- `-c` 恢复会话回归
-- 普通对话回归
+组员 E 作为非主要实现者，在 `/session-stats` 合并后的交付版本上复验原有功能是否回归。复验范围严格对应分工：
 
-## 二、分工说明
+1. `/session` 完整统计面板仍正常；
+2. `/new` 能创建新会话并重置统计；
+3. `-c` 能恢复已保存会话及原统计；
+4. 普通对话输入仍能获得模型响应并更新会话统计。
 
-根据五人分工方案：
+本记录不替代 C 对 `/session-stats` 正常用例和空会话边界的专门验收，也不由实现者 B 自验。
 
-| 成员 | 实践 8 角色 | 复验内容 |
-|------|------------|----------|
-| 组长 | 汇总验收、提交课程验收 Issue、关闭需求 Issue | - |
-| 组员 B | 被复验对象，**不能自验** | - |
-| 组员 C | 复验正常用例 + 空会话边界用例 | `/session-stats` 正常用例、空会话用例 |
-| 组员 D | 在新检出目录按文档复现 | 按运行说明复现 |
-| **组员 E** | **复验回归用例** | **`/session`、`/new`、`-c`、普通对话** |
+## 二、复验环境与可重复方法
 
-## 三、复验环境
+### 2.1 交付版本
 
-### 3.1 环境信息
+在独立工作树中检出远端 `main` 的合并提交：
 
-| 项目 | 值 |
-|------|-----|
-| 小组仓库 | https://github.com/wzryqidong666/pi-hunnu-2026 |
-| 交付提交号 | [待填写] |
-| 本地路径 | `C:\Users\wangmingwei\WorkBuddy\2026-12-17-14-43-12\pi-hunnu-2026` |
-| Node.js 版本 | [待填写] |
-| Pi 版本 | 1.5.2 |
-| 模型 | deepseek-v4-pro |
-
-### 3.2 检出新目录
-
-为了不影响原有代码，建议在新目录检出新版本：
-
-```bash
-# 创建新目录
-cd C:\Users\wangmingwei\WorkBuddy\2026-12-17-14-43-12
-git clone --branch main https://github.com/wzryqidong666/pi-hunnu-2026.git pi-hunnu-2026-verify
-
-# 进入新目录
-cd pi-hunnu-2026-verify
-
-# 构建
-npm install --ignore-scripts
-npm run build
-
-# 启动验证
-node .\packages\coding-agent\dist\cli.js
+```text
+8ca403e76eae9492da86237ac92bb0faf8c90f04
 ```
 
-## 四、复验用例
+`node ./packages/coding-agent/dist/cli.js --version` 实际返回：
 
-### 4.1 用例 1：`/session` 命令回归
-
-**目标**：验证 `/session` 命令在新增 `/session-stats` 后仍正常工作
-
-**步骤**：
-
-1. **启动 Pi CLI**
-   ```bash
-   cd C:\Users\wangmingwei\WorkBuddy\2026-12-17-14-43-12\pi-hunnu-2026-verify
-   node .\packages\coding-agent\dist\cli.js
-   ```
-
-2. **进行几次对话**
-   ```
-   > 你好
-   > 请帮我写一个 Hello World 程序
-   > 这个程序怎么运行？
-   ```
-
-3. **输入 `/session`**
-   ```
-   > /session
-   ```
-
-4. **检查输出**
-
-**预期结果**：
-
-```
-Session Info:
-  File: ...
-  ID: ...
-  Name: ...
-  Messages:
-    User: 3
-    Assistant: 3
-    Tools: X calls, Y results
-  Token: XXXX
-  Cache: XXX
-  Cost: $X.XX
+```text
+1.5.2
 ```
 
-**实际结果**：[待填写]
+### 2.2 模型与数据隔离
 
-**截图**：[待填写]
+为避免使用个人账号凭据和外部计费模型，回归会话使用本地 OpenAI-compatible mock 服务：
 
-**验证结论**：[通过/失败/部分通过]
+```text
+defaultProvider: localmock
+model: mock-model
+baseUrl: http://127.0.0.1:18080/v1
+```
 
-**验证人**：组员 E（wangmingwei）
+每次验证使用独立 `PI_CODING_AGENT_DIR`。该方式真实经过 Pi 的交互输入、模型请求、流式响应、消息存储和统计聚合链路，但只验证协议与 Pi 行为，不代表第三方模型服务质量。
+
+### 2.3 启动命令
+
+```powershell
+node ./packages/coding-agent/dist/cli.js --approve --offline
+node ./packages/coding-agent/dist/cli.js -c --approve --offline
+```
+
+## 三、用例 1：`/session` 完整面板回归
+
+| 项目 | 内容 |
+| --- | --- |
+| 前置输入 | `你好`、`请记住第一点：苹果`、`请记住第二点：香蕉` |
+| 模型响应 | `Mock response 1/2/3` 均成功显示 |
+| 测试命令 | `/session` |
+| 实际会话 ID | `01a2921c-1b7d-773d-be04-57a518e361e9` |
+| Messages | `Total: 7`，`User: 3`，`Assistant: 3`，`Tools: 0 calls, 0 results` |
+| Tokens | `Input: 36`，`Output: 24`，`Total: 60` |
+| Cache Warming | `Mode: idle`，`Status: Inactive (cache lifetime unavailable)` |
+| 结论 | **通过** |
+
+实际效果：`/session` 仍输出完整 Session Info 面板，包含文件、ID、消息、工具调用、Token 和缓存状态，没有被紧凑命令替换或破坏。
+
+![实践 8 用例 1 /session 回归](../screenshots/practice8-session-regression.png)
+
+## 四、用例 2：`/new` 新会话回归
+
+| 项目 | 内容 |
+| --- | --- |
+| 前置状态 | 已恢复会话 A，统计为 User 3、Assistant 3 |
+| 输入命令 | `/new` |
+| 实际反馈 | `New session started` |
+| 新会话 ID | `01a29222-c74a-70bf-b1dc-fbd31f9778e4` |
+| 新会话 `/session` | Total 0，User 0，Assistant 0，Tools 0 calls / 0 results，Tokens 全 0 |
+| 新会话 `/session-stats` | `Session stats: user=0, assistant=0, tool calls=0, tool results=0` |
+| 结论 | **通过** |
+
+会话 ID 与原会话 A 不同；消息、工具和 Token 计数全部归零，说明 `/new` 能创建独立空会话，新增命令没有污染新会话状态。
+
+![实践 8 用例 2 /new 回归](../screenshots/practice8-new-regression.png)
+
+## 五、用例 3：`-c` 恢复会话回归
+
+| 项目 | 内容 |
+| --- | --- |
+| 前置状态 | 会话 A 已退出并写入本地会话文件 |
+| 启动命令 | `node ./packages/coding-agent/dist/cli.js -c --approve --offline` |
+| 实际恢复内容 | 三轮用户输入与 `Mock response 1/2/3` 全部重新显示 |
+| 恢复后 `/session-stats` | `Session stats: user=3, assistant=3, tool calls=0, tool results=0` |
+| 恢复后 `/session` | ID 与会话 A 相同；Total 7、User 3、Assistant 3、Tools 0/0；Tokens 36/24/60 |
+| 结论 | **通过** |
+
+`-c` 实际按 CLI 定义恢复当前目录最近的持久化会话；恢复后的会话 ID、消息内容与统计均与会话 A 一致。
+
+![实践 8 用例 3 -c 恢复回归](../screenshots/practice8-continue-regression.png)
+
+## 六、用例 4：普通对话回归
+
+| 序号 | 用户输入 | 实际助手响应 | 结果 |
+| --- | --- | --- | --- |
+| 1 | `你好` | `Mock response 1: 你好` | 正常 |
+| 2 | `请记住第一点：苹果` | `Mock response 2: 请记住第一点：苹果` | 正常 |
+| 3 | `请记住第二点：香蕉` | `Mock response 3: 请记住第二点：香蕉` | 正常 |
+
+三轮完成后执行 `/session-stats`：
+
+```text
+Session stats: user=3, assistant=3, tool calls=0, tool results=0
+```
+
+结论：**通过**。普通文本没有被误识别为命令，模型响应正常渲染到会话，用户和助手计数均从 0 更新到 3。
+
+![实践 8 用例 4 普通对话回归](../screenshots/practice8-dialog-regression.png)
+
+## 七、回归验证汇总
+
+| 用例 | 验证人 | 实际结果摘要 | 结论 | 证据 |
+| --- | --- | --- | --- | --- |
+| `/session` 回归 | 组员 E（wangmingwei） | 完整面板，User 3、Assistant 3、Tools 0/0，Tokens 36/24/60 | 通过 | `practice8-session-regression.png` |
+| `/new` 回归 | 组员 E（wangmingwei） | 新 ID，`New session started`，所有统计为 0 | 通过 | `practice8-new-regression.png` |
+| `-c` 恢复回归 | 组员 E（wangmingwei） | 恢复会话 A：ID 相同，User 3、Assistant 3、Tools 0/0 | 通过 | `practice8-continue-regression.png` |
+| 普通对话回归 | 组员 E（wangmingwei） | 三轮输入均收到响应，统计更新为 3/3 | 通过 | `practice8-dialog-regression.png` |
+
+## 八、问题与建议
+
+1. 本次四项回归均未发现功能缺陷。
+2. 本地 mock 模型只返回文本，因此这组用例的 `tool calls` 和 `tool results` 为 0；非零工具调用统计由 C 的专门验收用例覆盖，不把 mock 结果冒充真实模型工具调用。
+3. PR #9 未新增自动化测试文件，建议后续把命令注册、空会话输出和普通会话统计对比固化为单元测试或端到端测试。
+4. PR #10 是对已合并 PR #9 的 Revert，若没有明确故障依据，应由作者或组长确认是否为误操作并及时关闭。
+
+## 九、复验结论
+
+组员 E 在交付提交 `8ca403e76eae9492da86237ac92bb0faf8c90f04` 上完成 `/session`、`/new`、`-c` 和普通对话四项回归复验，结果全部为**通过**。未观察到 `/session-stats` 对原有会话展示、新会话创建、会话恢复或普通对话流程造成回归。
 
 ---
 
-### 4.2 用例 2：`/new` 命令回归
-
-**目标**：验证 `/new` 命令在新增 `/session-stats` 后仍能正常创建新会话
-
-**步骤**：
-
-1. **当前会话有若干消息**（使用用例 1 的会话）
-
-2. **输入 `/new`**
-   ```
-   > /new
-   ```
-
-3. **检查是否创建新会话**
-   - 检查提示是否显示新会话创建
-   - 检查会话 ID 是否变化
-
-4. **在新会话中输入 `/session`**
-   ```
-   > /session
-   ```
-
-5. **检查统计是否为 0**
-
-**预期结果**：
-
-```
-Session Info:
-  Messages:
-    User: 0
-    Assistant: 0
-    Tools: 0 calls, 0 results
-  Token: 0
-  Cache: 0
-  Cost: $0.00
-```
-
-**实际结果**：[待填写]
-
-**截图**：[待填写]
-
-**验证结论**：[通过/失败/部分通过]
-
-**验证人**：组员 E（wangmingwei）
-
----
-
-### 4.3 用例 3：`-c` 恢复会话回归
-
-**目标**：验证 `-c` 参数在新增 `/session-stats` 后仍能正常恢复历史会话
-
-**步骤**：
-
-1. **创建会话 A**
-   ```bash
-   # 启动 Pi CLI
-   node .\packages\coding-agent\dist\cli.js
-   
-   # 进行几次对话
-   > 你好
-   > 请帮我写一个计算器
-   ```
-
-2. **记录会话 ID**（从 `/session` 输出中获取）
-
-3. **创建会话 B**
-   ```
-   > /new
-   > 你好
-   > 请帮我写一个排序算法
-   ```
-
-4. **使用 `-c` 参数恢复会话 A**
-   ```bash
-   # 假设会话 A 的 ID 是 session-123
-   node .\packages\coding-agent\dist\cli.js -c session-123
-   ```
-
-5. **输入 `/session`**
-
-6. **检查统计是否与会话 A 一致**
-
-**预期结果**：
-
-```
-Session Info:
-  ID: session-123
-  Messages:
-    User: 2
-    Assistant: 2
-    Tools: X calls, Y results
-  Token: XXXX
-  Cache: XXX
-  Cost: $X.XX
-```
-
-**实际结果**：[待填写]
-
-**截图**：[待填写]
-
-**验证结论**：[通过/失败/部分通过]
-
-**验证人**：组员 E（wangmingwei）
-
----
-
-### 4.4 用例 4：普通对话回归
-
-**目标**：验证普通对话功能在新增 `/session-stats` 后仍正常工作
-
-**步骤**：
-
-1. **启动 Pi CLI**
-   ```bash
-   cd C:\Users\wangmingwei\WorkBuddy\2026-12-17-14-43-12\pi-hunnu-2026-verify
-   node .\packages\coding-agent\dist\cli.js
-   ```
-
-2. **输入普通文本消息**
-   ```
-   > 你好
-   > 请帮我写一个 Python 的 Hello World 程序
-   > 这个程序怎么运行？
-   > 帮我解释一下代码
-   ```
-
-3. **检查模型是否正常响应**
-
-4. **输入 `/session` 检查统计**
-
-**预期结果**：
-
-- 模型正常响应每条消息
-- 统计信息正确更新（User: 4, Assistant: 4, 工具调用数等）
-
-**实际结果**：[待填写]
-
-**截图**：[待填写]
-
-**验证结论**：[通过/失败/部分通过]
-
-**验证人**：组员 E（wangmingwei）
-
----
-
-## 五、证据要求
-
-每个用例需要提供：
-
-1. **操作步骤截图**：展示执行过程（终端截图）
-2. **输出结果截图**：展示预期和实际输出
-3. **验证结论**：通过/失败/部分通过
-4. **问题描述**（如有）：详细说明问题现象
-
-## 六、交付物
-
-### 6.1 回归验证报告
-
-**回归验证报告**：
-
-| 用例 | 验证人 | 实际结果 | 结论 | 证据 |
-|------|--------|----------|------|------|
-| `/session` 回归 | 组员 E | [待填写] | [待填写] | [截图链接] |
-| `/new` 回归 | 组员 E | [待填写] | [待填写] | [截图链接] |
-| `-c` 恢复回归 | 组员 E | [待填写] | [待填写] | [截图链接] |
-| 普通对话回归 | 组员 E | [待填写] | [待填写] | [截图链接] |
-
-### 6.2 总体结论
-
-**回归验证总体结论**：[通过/失败/部分通过]
-
-**问题汇总**：[如有问题，在此汇总]
-
-**建议**：[如有建议，在此填写]
-
-## 七、待补充信息
-
-以下信息需要从组长或其他组员处获取：
-
-1. **实践 6 需求 Issue 编号**：[待组长提供]
-2. **交付提交号**：[待组长提供，用 `git rev-parse HEAD` 获取]
-3. **PR 合并后的代码**：[待组长合并后提供]
-
-## 八、结论
-
-本实践完成了回归验证：
-1. ✅ `/session` 命令回归验证（待填写）
-2. ✅ `/new` 命令回归验证（待填写）
-3. ✅ `-c` 恢复会话回归验证（待填写）
-4. ✅ 普通对话回归验证（待填写）
-5. ✅ 提交回归验证报告（待填写）
-
----
-
-*第 4 组 | 组员 E（wangmingwei）| 2026-12-19*
+*第 4 组｜组员 E（wangmingwei）｜2026-12-20*

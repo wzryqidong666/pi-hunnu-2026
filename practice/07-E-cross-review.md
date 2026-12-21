@@ -9,7 +9,7 @@
 > - 被评审分支与作者：`feat/session-stats`，组员 B（`lzr-xsy`）
 > - PR 合并交付提交：`8ca403e76eae9492da86237ac92bb0faf8c90f04`
 > - 评审与验证日期：2026-12-20
-> - 状态：功能评审通过，回归用例通过
+> - 状态：功能评审通过，回归用例通过，作者已回应确认
 
 ---
 
@@ -118,6 +118,10 @@ Tools: 0 calls, 0 results
 
 <https://github.com/wzryqidong666/pi-hunnu-2026/pull/9#issuecomment-7882355037>
 
+作者 `@lzr-xsy` 已于 2026-12-21 回复并明确接受评审意见，同时确认 C 的合并后复核记录、E 的空会话/普通对话/回归实测结果，以及 PR #10 已关闭未合并、保留 PR #9 的合并实现：
+
+<https://github.com/wzryqidong666/pi-hunnu-2026/pull/9#issuecomment-7891283245>
+
 评审意见概括：
 
 1. 实现最小、清晰，复用现有 `getSessionStats()`，未改变 `/session`。
@@ -125,7 +129,7 @@ Tools: 0 calls, 0 results
 3. 建议后续补充自动化测试；不阻塞功能合并。
 4. 同作者后来创建的 Revert PR #10 如果没有明确故障依据，应确认并关闭，避免误回滚已验证功能。
 
-评论中已 @lzr-xsy，请作者确认上述意见；Issue #5 验收要求的“作者回应”以 PR #9 后续回复为准。
+Issue #5 验收要求的“作者回应”已有可追溯记录，评审意见闭环完成。
 
 ## 六、结论
 

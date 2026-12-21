@@ -20,6 +20,7 @@ Issue #2 的实现已经通过 PR #9 合并，合并提交为 `8ca403e76eae9492d
 - 课程版基线中的 `/session`、`/new`、`-c` 和普通对话已经真实运行并保存截图；
 - 小组版的 `/session-stats`、`/session`、`/new`、`-c` 和普通对话已经真实运行并保存截图；
 - 本文档中的所有实际输出均来自 Windows Terminal 原始窗口，没有使用示意输出代替运行结果。
+- 为隐去私人会话信息，`baseline-empty-session.png`、`baseline-normal-session.png`、`baseline-normal-dialogue.png`、`baseline-restored-session.png` 和 `group-normal-session.png` 中 `Session Info` 的本机 `File` 路径与会话 `ID` 已用纯黑块遮挡；其余界面和统计结果未改动。
 
 ## 固定测试数据
 
